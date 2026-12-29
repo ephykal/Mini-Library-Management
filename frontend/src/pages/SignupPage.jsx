@@ -1,0 +1,117 @@
+import { useState } from "react";
+import { Link, useNavigate } from "react-router";
+import toast from "react-hot-toast";
+import { useAuthStore } from "../store/authStore";
+import { signupSchema } from "../validations/signupValidation.js";
+
+const SignupPage = () => {
+  const [username, setUsername] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+
+  const { signup, isLoading, error } = useAuthStore();
+  const navigate = useNavigate();
+
+  const handleSignup = async (e) => {
+    e.preventDefault();
+
+    const { error: validationError } = signupSchema.validate(
+      { username, email, password, confirmPassword },
+      { abortEarly: false }
+    );
+
+    if (validationError) {
+      validationError.details.forEach((err) => toast.error(err.message));
+      return;
+    }
+    try {
+      if (password !== confirmPassword) {
+        toast.error("Passwords must match");
+
+        return;
+      } //toast notification
+
+      await signup(username, email, password);
+      navigate("/");
+    } catch (error) {
+      console.log(error);
+    }
+  };
+
+  return (
+    <div className="min-h-screen text-[#252422] bg-[#f5f5f5] px-4 md:px-12">
+      <h2 className="text-center font-semibold pt-8 md:text-2xl w-full max-w-xl mx-auto">
+        Sign up
+      </h2>
+      <form
+        onSubmit={handleSignup}
+        method="post"
+        className="flex flex-col justify-center items-center w-full max-w-xl mx-auto space-y-4 mt-10"
+      >
+        <div className="flex flex-col w-full">
+          <label className="md:text-lg">Username:</label>
+          <input
+            type="text"
+            name="username"
+            value={username}
+            onChange={(e) => setUsername(e.target.value)}
+            className="w-full px-3 py-1.5 md:py-2 text-[#252422] rounded-lg bg-white border border-gray-500"
+          />
+        </div>
+
+        <div className="flex flex-col w-full">
+          <label className="md:text-lg">Email: </label>
+          <input
+            type="email"
+            name="email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            className="w-full px-3 py-1.5 md:py-2 text-[#252422] rounded-lg bg-white border border-gray-500"
+          />
+        </div>
+
+        <div className="flex flex-col w-full">
+          <label className="md:text-lg">Password: </label>
+          <input
+            type="password"
+            name="password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            className="w-full px-3 py-1.5 md:py-2 text-[#252422] rounded-lg bg-white border border-gray-500"
+          />
+        </div>
+
+        <div className="flex flex-col w-full">
+          <label className="md:text-lg">Confirm Password: </label>
+          <input
+            type="password"
+            name="password"
+            value={confirmPassword}
+            onChange={(e) => setConfirmPassword(e.target.value)}
+            className="w-full px-3 py-1.5 md:py-2 text-[#252422] rounded-lg bg-white border border-gray-500"
+          />
+        </div>
+
+        {error && <p className="text-red-500">{error}</p>}
+
+        <button
+          type="submit"
+          disabled={isLoading}
+          className="w-full bg-[#403039] text-[#fffcf2] py-2 font-medium rounded-lg"
+        >
+          {isLoading ? "Please wait..." : "Sign up"}
+        </button>
+
+        <p>
+          Already have an account?{" "}
+          <Link to={"/login"} className="text-[#944424]">
+            Log in
+          </Link>
+        </p>
+      </form>
+    </div>
+  );
+};
+
+export default SignupPage;
