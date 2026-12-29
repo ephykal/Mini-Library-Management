@@ -49,7 +49,7 @@ Follow these instructions to run the project locally.
 ### 1. Clone the Repository
 
 ```bash
-git clone https://github.com/ephykal/library.git
+git clone https://github.com/ephykal/Mini-Library-Management.git
 ```
 
 ### 2. Set Up the Backend
